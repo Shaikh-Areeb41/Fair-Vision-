@@ -96,6 +96,7 @@ The domain's DNS must be managed by Cloudflare.
 
 | Task | Command |
 | --- | --- |
+| Try the API in a browser | open `/docs` on your domain. "Try it out" changes real data |
 | Watch deployments | `journalctl -u fairvision-deploy -f` |
 | Deploy now | `sudo systemctl start fairvision-deploy` |
 | See the services | `docker compose ps` |
