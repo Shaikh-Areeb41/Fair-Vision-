@@ -5,8 +5,13 @@ description = "Does this decision model treat people the same?"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fairlearn>=0.16.0",
     "fastapi>=0.168.4",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
     "psycopg[binary]>=3.3.11",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
     "uvicorn>=0.58.0",
 ]
 
@@ -22,6 +27,7 @@ packages = ["fairvision"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 
 [dependency-groups]
 dev = [
