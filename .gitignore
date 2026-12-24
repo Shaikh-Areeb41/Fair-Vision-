@@ -1,8 +1,19 @@
-node_modules/
-__pycache__/
-*.pyc
-.env.local
-FV_backend/.env
+# Secrets
+.env
 .env.*
 !.env.example
-FV_backend/.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# User data. Never commit it.
+stored_datasets/
+generated_reports/
+*.sqlite
