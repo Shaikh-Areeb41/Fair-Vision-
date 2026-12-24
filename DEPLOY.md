@@ -68,7 +68,7 @@ chmod 600 .env
 
 In `.env`, set `POSTGRES_PASSWORD` to a long random value (`openssl rand -hex 24`), and remove the `#` before `COMPOSE_FILE` and `DEPLOY_BRANCH`. The server follows `DEPLOY_BRANCH`, which is `main`.
 
-Choose the user name and password visitors must type. `openssl` asks for the password twice. Replace `areeb` with the name you want:
+Choose the user name and password for the `/docs` page. The app itself asks for none. `openssl` asks for the password twice. Replace `areeb` with the name you want:
 
 ```sh
 printf 'areeb:%s\n' "$(openssl passwd -apr1)" > deploy/auth/htpasswd
@@ -105,7 +105,7 @@ The domain's DNS must be managed by Cloudflare.
 
 ## Limits
 
-- One shared password protects the whole site. Everyone who has it sees every check and uploaded file, and can delete them. There are no separate accounts yet, so do not put other people's real records on it.
+- There is no login. Anyone who knows the address can see every check and uploaded file, and delete them, through the app or `/api`. The password on `/docs` hides that page only. Do not put real records on it.
 - The last seven database backups are in `backups/`. They stay on the same laptop, and uploaded CSV files are not in them.
 - Going back to the previous version does not undo a change to the database.
 - Cloudflare's free plan limits an upload to 100 MB.

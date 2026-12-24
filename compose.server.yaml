@@ -1,8 +1,8 @@
 # Server only. Turned on by COMPOSE_FILE in .env; see DEPLOY.md.
 services:
   frontend:
-    # A password on every page and API call, because FairVision has no login of its own.
-    # If deploy/auth/htpasswd is missing, nobody gets in.
+    # A password on /docs only. The app and the API are open to anyone who can reach them.
+    # If deploy/auth/htpasswd is missing, nobody gets into /docs.
     volumes:
       - ./deploy/auth:/etc/nginx/auth:ro
 
