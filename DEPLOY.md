@@ -8,7 +8,48 @@ Anyone who can push to the deploy branch can run code on the server, so protect 
 
 ## 1. Prepare the laptop
 
-Install [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/), plus `git`, `curl`, `python3` and `openssl`. Then let your user run Docker, and log out and back in:
+These commands are for Ubuntu, from [Docker's install guide](https://docs.docker.com/engine/install/ubuntu/). For Debian, use `linux/debian` in place of `linux/ubuntu` in both addresses. Other systems have their own page in that guide.
+
+First remove any unofficial Docker packages. It is fine if `apt` says none are installed:
+
+```sh
+sudo apt remove $(dpkg --get-selections docker.io docker-compose docker-compose-v2 docker-doc docker-buildx podman-docker containerd runc | cut -f1)
+```
+
+Add Docker's package repository:
+
+```sh
+sudo apt update
+sudo apt install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
+Components: stable
+Architectures: $(dpkg --print-architecture)
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+sudo apt update
+```
+
+Install Docker with Compose, and the other tools the server needs:
+
+```sh
+sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin git curl python3 openssl
+```
+
+Start Docker at every boot, and check that it works:
+
+```sh
+sudo systemctl enable --now docker
+sudo docker run hello-world
+docker compose version
+```
+
+Let your user run Docker without `sudo`, then log out and back in. This gives that user full control of the laptop:
 
 ```sh
 sudo usermod -aG docker "$USER"
@@ -19,13 +60,13 @@ So that closing the lid does not stop the server, set `HandleLidSwitch=ignore` i
 ## 2. Get the code and set it up
 
 ```sh
-git clone -b v2 https://github.com/Shaikh-Areeb41/Fair-Vision-.git fairvision
+git clone https://github.com/Shaikh-Areeb41/Fair-Vision-.git fairvision
 cd fairvision
 cp .env.example .env
 chmod 600 .env
 ```
 
-In `.env`, set `POSTGRES_PASSWORD` to a long random value (`openssl rand -hex 24`), and remove the `#` before `COMPOSE_FILE` and `DEPLOY_BRANCH`.
+In `.env`, set `POSTGRES_PASSWORD` to a long random value (`openssl rand -hex 24`), and remove the `#` before `COMPOSE_FILE` and `DEPLOY_BRANCH`. The server follows `DEPLOY_BRANCH`, which is `main`.
 
 Choose the user name and password visitors must type. `openssl` asks for the password twice. Replace `areeb` with the name you want:
 

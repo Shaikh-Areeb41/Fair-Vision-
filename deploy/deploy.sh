@@ -32,7 +32,7 @@ main() {
   flock -n 9 || exit 0
 
   local branch repo target previous
-  branch=$(setting DEPLOY_BRANCH v2)
+  branch=$(setting DEPLOY_BRANCH main)
   repo=$(setting GITHUB_REPOSITORY Shaikh-Areeb41/Fair-Vision-)
   git fetch -q origin "$branch"
   target=$(git rev-parse FETCH_HEAD)

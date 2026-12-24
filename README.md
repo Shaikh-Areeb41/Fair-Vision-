@@ -12,7 +12,7 @@ What it cannot do yet:
 - The optional language model (`FAIRVISION_MODEL`) has not been tried against a real model. Without one, a fixed set of tests runs.
 - The Urdu has not been reviewed by a native speaker.
 
-The previous version is on the `main` branch.
+The previous version is in the Git history, up to commit `5814b77`.
 
 ## Run with Docker
 

@@ -19,7 +19,7 @@ def git(folder, *args):
 def server(tmp_path):
     origin, clone, bin_ = tmp_path / "origin", tmp_path / "server", tmp_path / "bin"
     origin.mkdir(), bin_.mkdir()
-    git(origin, "init", "-q", "-b", "v2")
+    git(origin, "init", "-q", "-b", "main")
     git(origin, "config", "user.email", "t@example.com")
     git(origin, "config", "user.name", "t")
     (origin / "deploy").mkdir()
