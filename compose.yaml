@@ -23,8 +23,10 @@ services:
       DATABASE_URL: postgresql://fairvision@db:5432/fairvision
       PGPASSWORD: ${POSTGRES_PASSWORD}
       FAIRVISION_ALLOWED_HOSTS: ${FAIRVISION_ALLOWED_HOSTS:-localhost,127.0.0.1}
-      # Optional language model, for example ollama:llama3. Empty means none is used.
+      # Optional language model, for example google:gemini-3.5-flash-lite. Empty means none is used.
       FAIRVISION_MODEL: ${FAIRVISION_MODEL:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      FAIRVISION_DAILY_AI_CHECKS: ${FAIRVISION_DAILY_AI_CHECKS:-}
     volumes:
       - appdata:/data
     extra_hosts:

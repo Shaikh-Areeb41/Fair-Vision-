@@ -3,18 +3,24 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import threading
 import uuid
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
+from zoneinfo import ZoneInfo
 
+from google.genai.types import HttpRetryOptions
 from pydantic_ai import Agent, ModelRetry, Tool, ToolOutput, UsageLimits
 from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.models import Model as ChatModel
 from pydantic_ai.models import infer_model
+from pydantic_ai.models.google import GoogleModel
 from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.google import GoogleProvider
 from pydantic_ai.providers.ollama import OllamaProvider
 
 from fairvision import __version__
@@ -31,6 +37,10 @@ INSTRUCTIONS = (Path(__file__).parent / "prompts" / "instructions.txt").read_tex
 FIRST_MESSAGE = "Investigate the data. Use describe_data to see it."
 CHALLENGES = ("flip_field", "match_people", "neutralise_feature")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "host.docker.internal"}
+# Free Google keys allow few requests a minute and one check can use them up, so wait out the minute: 4+8+16+32 s.
+GOOGLE_RETRIES = HttpRetryOptions(attempts=5, initial_delay=4, max_delay=32)
+GOOGLE_TIMEOUT = 60  # seconds for one request
+log = logging.getLogger(__name__)
 WITHHELD = "Not shown: it quoted a number that no test returned."
 
 
@@ -52,6 +62,9 @@ class LanguageModel:
 def language_model(spec: str) -> LanguageModel:
     """'ollama:<name>' or '<provider>:<name>'."""
     provider, _, name = spec.partition(":")
+    if provider == "google":
+        google = GoogleProvider(retry_options=GOOGLE_RETRIES)
+        return LanguageModel(GoogleModel(name, provider=google, settings={"timeout": GOOGLE_TIMEOUT}), True, spec)
     if provider != "ollama":
         return LanguageModel(infer_model(spec), True, spec)
     url = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434/v1")
@@ -84,10 +97,26 @@ class Result:
     names: list[str]
 
 
+def quota_day() -> str:
+    """Google's daily limits reset at midnight Pacific time, so the cap on hosted checks does too."""
+    return datetime.now(ZoneInfo("America/Los_Angeles")).date().isoformat()
+
+
 class MemoryRecorder:
     def __init__(self) -> None:
+        self.hosted: dict[str, int] = {}  # checks per day
+        self.lock = threading.Lock()
         self.runs: list[dict] = []
         self.checks: dict[str, str] = {}  # newest last
+
+    def reserve_hosted(self, limit: int) -> bool:
+        """Count one more check with a hosted model today, unless the limit is reached."""
+        with self.lock:
+            used = self.hosted.get(quota_day(), 0)
+            if used >= limit:
+                return False
+            self.hosted[quota_day()] = used + 1
+            return True
 
     def save(self, check_id: str, doc: dict) -> None:
         self.checks[check_id] = json.dumps(doc)
@@ -282,7 +311,9 @@ def run(data: Data, legitimate: list[str], other: list[str] = (), model: Model |
                 raise
             except UsageLimitExceeded:
                 pass
-            except Exception:  # any provider or network failure: carry on without it
+            except Exception as error:  # any provider or network failure: carry on without it
+                log.warning("%s failed, so the fixed tests ran: %s: %s", language_model.name,
+                            type(error).__name__, str(error)[:500])
                 unavailable = True
         if language_model is None or unavailable:
             _fixed_tests(work, finding.verdict is Verdict.UNFAIR)

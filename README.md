@@ -9,7 +9,7 @@ Upload a CSV of decisions, say which column is the decision and which splits peo
 What it cannot do yet:
 
 - Test your own model, except through a scoring address on the same computer (`POST {"rows": [...]}` returning `{"answers": [1, 0, null]}`). There is no ONNX or Python-function loader.
-- The optional language model (`FAIRVISION_MODEL`) has not been tried against a real model. Without one, a fixed set of tests runs.
+- The optional language model (`FAIRVISION_MODEL`, see [DEPLOY.md](DEPLOY.md#5-turn-on-the-language-model-optional)) has not been tried against a real model. Without one, a fixed set of tests runs.
 - The Urdu has not been reviewed by a native speaker.
 
 The previous version is in the Git history, up to commit `5814b77`.

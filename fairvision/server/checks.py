@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -24,6 +25,11 @@ from fairvision.server import schemas
 SUGGESTED = schemas.SetupIn(
     outcome="decision", positive="Approved", group=schemas.GroupIn(column="gender", a="female", b="male"),
     legitimate=["income", "repayment_history"], other=["sim_in_own_name"], repaid="repaid")
+
+
+# Hosted checks a day. Each makes at most 16 requests, so this stays under a free quota of 500.
+HOSTED_LIMIT = 25
+log = logging.getLogger(__name__)
 
 
 class Problem(Exception):
@@ -49,8 +55,10 @@ class Run:
 
 
 class Checks:
-    def __init__(self, data_dir: Path, store, language_model: str | None) -> None:
+    def __init__(self, data_dir: Path, store, language_model: str | None,
+                 hosted_limit: int = HOSTED_LIMIT) -> None:
         self.dir, self.store, self.language_model = Path(data_dir), store, language_model
+        self.hosted_limit = hosted_limit
         self.dir.mkdir(parents=True, exist_ok=True)
         self.runs: dict[str, Run] = {}
         self.cache: dict[str, tuple] = {}
@@ -132,14 +140,26 @@ class Checks:
             raise Problem("model_failed", str(error)) from None
         return predict
 
-    def preview(self, file_id: str) -> schemas.PreviewOut:
+    def _language_model(self) -> runner.LanguageModel | None:
         if not self.language_model:
+            return None
+        try:
+            return runner.language_model(self.language_model)
+        except Exception as error:  # a missing key or a misspelt name must not stop checks from running
+            log.warning("%s cannot be used: %s", self.language_model, error)
+            return None
+
+    def preview(self, file_id: str) -> schemas.PreviewOut:
+        llm = self._language_model()
+        if llm is None:
             return schemas.PreviewOut(model=None, hosted=False, preview=None)
-        llm = runner.language_model(self.language_model)
         info = self.file(file_id)
         text = ("Your column names, their types, the two group names and group totals, then the results of "
                 "each test. Groups under 10 people are withheld. No rows are sent.\n\n"
                 f"Columns: {json.dumps([c.name for c in info.columns], ensure_ascii=False)}\n\n{runner.INSTRUCTIONS}")
+        if llm.name.startswith("google:"):
+            text = ("On a free Google AI Studio key, Google may use what is sent to improve its products. "
+                    "Do not agree for real or confidential data.\n\n" + text)
         return schemas.PreviewOut(model=llm.name, hosted=llm.hosted, preview=text)
 
     # Running
@@ -148,9 +168,13 @@ class Checks:
         info = self.file(body.file_id)
         data = self._data(body.file_id, body.setup)
         model = self._model(data, body.model, body.setup, info.sample)
-        llm = runner.language_model(self.language_model) if self.language_model else None
+        llm = self._language_model()
+        unavailable = llm is None and bool(self.language_model)
         if llm and llm.hosted and not body.consent:
             llm = None  # no consent, so nothing leaves the machine
+        if llm and llm.hosted and not self.store.reserve_hosted(self.hosted_limit):
+            log.warning("The daily limit of %s checks with a hosted model is reached.", self.hosted_limit)
+            llm, unavailable = None, True
         check_id = str(uuid.uuid4())
         labels = list(data.setup.group.labels())
         doc = schemas.CheckOut(
@@ -162,11 +186,11 @@ class Checks:
         self.store.save(check_id, {"public": doc.model_dump(), "private": private})
         run = self.runs[check_id] = Run()
         self.cache[check_id] = (data, model)
-        threading.Thread(target=self._work, args=(check_id, run, data, model, llm, body, doc, private),
+        threading.Thread(target=self._work, args=(check_id, run, data, model, llm, unavailable, body, doc, private),
                          daemon=True).start()
         return check_id
 
-    def _work(self, check_id, run: Run, data, model, llm, body, doc: schemas.CheckOut, private) -> None:
+    def _work(self, check_id, run: Run, data, model, llm, unavailable, body, doc: schemas.CheckOut, private) -> None:
         setup = body.setup
         try:
             def step(s: runner.Step) -> None:
@@ -183,7 +207,7 @@ class Checks:
                 doc.verdict = result.finding.verdict.value
                 doc.test_verdicts = {k: v.value for k, v in result.finding.tests.items()}
                 doc.explanation, doc.explanation_source = result.explanation, result.explanation_source
-                doc.agent_unavailable = result.agent_unavailable
+                doc.agent_unavailable = unavailable or result.agent_unavailable
                 doc.tests = self._tests(data, model, setup)
                 doc.repayment = bool(setup.repaid)
                 doc.candidates = self._candidates(check_id, data, setup)

@@ -6,6 +6,8 @@ import uuid
 import psycopg
 from psycopg.types.json import Jsonb
 
+from fairvision.agent.runner import quota_day
+
 TABLES = """
 CREATE TABLE IF NOT EXISTS runs (
     id uuid PRIMARY KEY, created timestamptz NOT NULL DEFAULT now(), info jsonb NOT NULL,
@@ -15,6 +17,7 @@ CREATE TABLE IF NOT EXISTS calls (
     created timestamptz NOT NULL DEFAULT now(), record jsonb NOT NULL);
 CREATE TABLE IF NOT EXISTS checks (
     id uuid PRIMARY KEY, created timestamptz NOT NULL DEFAULT now(), doc jsonb NOT NULL);
+CREATE TABLE IF NOT EXISTS hosted_checks (day date PRIMARY KEY, used integer NOT NULL);
 """
 
 
@@ -29,6 +32,12 @@ class PostgresRecorder:
         with psycopg.connect(self.url, connect_timeout=5) as connection:
             cursor = connection.execute(query, values or None)
             return cursor.fetchall() if cursor.description else []
+
+    def reserve_hosted(self, limit: int) -> bool:
+        """Count one more check with a hosted model today, unless the limit is reached."""
+        return limit > 0 and bool(self._execute(
+            "INSERT INTO hosted_checks VALUES (%s, 1) ON CONFLICT (day) DO UPDATE SET used = hosted_checks.used + 1 "
+            "WHERE hosted_checks.used < %s RETURNING used", (quota_day(), limit)))
 
     def start(self, info: dict) -> str:
         run_id = str(uuid.uuid4())

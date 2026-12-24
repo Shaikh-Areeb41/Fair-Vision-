@@ -35,3 +35,13 @@ def test_checks_are_saved_replaced_listed_and_deleted():
     recorder.delete(check_id)
     assert recorder.load(check_id) is None
     assert recorder.load("not-a-uuid") is None
+
+
+@pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL is not set")
+def test_the_daily_cap_survives_a_restart(monkeypatch):
+    from fairvision.server import store
+
+    store.PostgresRecorder(URL)._execute("DELETE FROM hosted_checks WHERE day = '2000-01-01'")
+    monkeypatch.setattr(store, "quota_day", lambda: "2000-01-01")
+    assert [store.PostgresRecorder(URL).reserve_hosted(2) for _ in range(4)] == [True, True, False, False]
+    assert not store.PostgresRecorder(URL).reserve_hosted(0)
