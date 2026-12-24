@@ -1,0 +1,19 @@
+# Server only. Turned on by COMPOSE_FILE in .env; see DEPLOY.md.
+services:
+  frontend:
+    # A password on every page and API call, because FairVision has no login of its own.
+    # If deploy/auth/htpasswd is missing, nobody gets in.
+    volumes:
+      - ./deploy/auth:/etc/nginx/auth:ro
+
+  # The public address. Starts only with COMPOSE_PROFILES=tunnel, once you have a domain.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      frontend:
+        condition: service_healthy

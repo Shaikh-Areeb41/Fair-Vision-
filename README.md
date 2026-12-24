@@ -26,6 +26,8 @@ Open http://localhost:8080. The API health check is at `/api/health`.
 
 FairVision has no login yet. It listens on this machine only. Do not expose it to a network or put real records on it.
 
+To run it on your own server with a domain and automatic updates, see [DEPLOY.md](DEPLOY.md).
+
 ## Run from source
 
 ```sh

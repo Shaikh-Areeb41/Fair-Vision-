@@ -48,6 +48,7 @@ jobs:
       POSTGRES_PASSWORD: ci-only-not-a-secret
     steps:
       - uses: actions/checkout@v7
+      - run: docker compose -f compose.yaml -f compose.server.yaml --profile tunnel config --quiet
       - run: docker compose up -d --build --wait
       - run: curl --fail http://127.0.0.1:8080/api/health
       - uses: actions/setup-node@v7

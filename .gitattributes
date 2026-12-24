@@ -1,0 +1,2 @@
+*.sh text eol=lf
+deploy/auth/* text eol=lf

@@ -17,3 +17,5 @@ dist/
 stored_datasets/
 generated_reports/
 *.sqlite
+deploy/auth/htpasswd
+backups/

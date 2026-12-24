@@ -1,0 +1,69 @@
+# Running FairVision on your own server
+
+For a Linux laptop with Docker, published through a Cloudflare Tunnel. No router ports are opened.
+
+**How a change reaches the server:** you push to the deploy branch, GitHub Actions tests it, and within about five minutes the server notices, backs up the database, builds and restarts. If the new version does not start, the previous one is started again and the bad commit is skipped. GitHub never connects to your laptop and holds no password for it.
+
+Anyone who can push to the deploy branch can run code on the server, so protect your GitHub account with two-factor sign-in.
+
+## 1. Prepare the laptop
+
+Install [Docker Engine with the Compose plugin](https://docs.docker.com/engine/install/), plus `git`, `curl`, `python3` and `openssl`. Then let your user run Docker, and log out and back in:
+
+```sh
+sudo usermod -aG docker "$USER"
+```
+
+So that closing the lid does not stop the server, set `HandleLidSwitch=ignore` in `/etc/systemd/logind.conf` and restart the laptop.
+
+## 2. Get the code and set it up
+
+```sh
+git clone -b v2 https://github.com/Shaikh-Areeb41/Fair-Vision-.git fairvision
+cd fairvision
+cp .env.example .env
+chmod 600 .env
+```
+
+In `.env`, set `POSTGRES_PASSWORD` to a long random value (`openssl rand -hex 24`), and remove the `#` before `COMPOSE_FILE` and `DEPLOY_BRANCH`.
+
+Choose the user name and password visitors must type. `openssl` asks for the password twice. Replace `areeb` with the name you want:
+
+```sh
+printf 'areeb:%s\n' "$(openssl passwd -apr1)" > deploy/auth/htpasswd
+```
+
+## 3. Start it
+
+```sh
+docker compose up -d --build --wait
+./deploy/install.sh
+```
+
+It now answers on the laptop at http://localhost:8080, and updates itself.
+
+## 4. When the domain is ready
+
+The domain's DNS must be managed by Cloudflare.
+
+1. In the Cloudflare Zero Trust dashboard, create a tunnel (Networks, then Tunnels) and copy its token.
+2. Give the tunnel a public hostname, for example `fairvision.example.com`, with the service `http://frontend:80`.
+3. In `.env`, add the hostname to `FAIRVISION_ALLOWED_HOSTS` (for example `localhost,127.0.0.1,fairvision.example.com`), and set `COMPOSE_PROFILES=tunnel` and `TUNNEL_TOKEN`.
+4. Run `docker compose up -d --wait`.
+
+## Looking after it
+
+| Task | Command |
+| --- | --- |
+| Watch deployments | `journalctl -u fairvision-deploy -f` |
+| Deploy now | `sudo systemctl start fairvision-deploy` |
+| See the services | `docker compose ps` |
+| Stop deploying | `sudo systemctl disable --now fairvision-deploy.timer` |
+| Retry a skipped commit | `rm .git/failed` |
+
+## Limits
+
+- One shared password protects the whole site. Everyone who has it sees every check and uploaded file, and can delete them. There are no separate accounts yet, so do not put other people's real records on it.
+- The last seven database backups are in `backups/`. They stay on the same laptop, and uploaded CSV files are not in them.
+- Going back to the previous version does not undo a change to the database.
+- Cloudflare's free plan limits an upload to 100 MB.
