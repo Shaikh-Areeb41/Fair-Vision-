@@ -1,8 +1,13 @@
 # FairVision web
 
-React workspace for FairVision. It runs on 600 synthetic applicants with planted bias (`src/sim.ts`).
+The React workspace. It reads everything from the API; nothing on screen is made up in the browser.
 
     npm install
-    npm run dev
+    npm run dev      # expects `uv run fairvision serve` on port 8000
+    npm test         # group counts
+    npm run build    # type-check, then build to dist/
+    npm run e2e      # browser and accessibility tests, against the Docker stack on port 8080
 
-`npm test` checks the group counts. `npm run build` type-checks and writes one self-contained file, `dist/index.html`.
+`openapi.json` is the API description. After changing the API, save the new one over it and run `npm run types`; a Python test fails if it is out of date.
+
+The Urdu text in `src/i18n.ts` was written by an AI and needs review by a native speaker.

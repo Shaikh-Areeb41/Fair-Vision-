@@ -73,9 +73,17 @@ def test_a_challenge_is_run_if_the_agent_skips_it():
     assert {s.tool for s in added} & {"flip_field", "match_people"}
 
 
+def test_prose_is_not_shown_beside_an_unfair_verdict():
+    liar = ("finish", {"explanation": "No bias at all."})
+    result = investigate(make("direct", 1), language_model=Script(compare, flip_it, liar).llm())
+    assert result.explanation_source == "template" and "No bias" not in result.explanation
+
+
 def test_an_invented_number_gets_one_retry():
     bad = ("finish", {"explanation": "Exactly 97531 answers change."})
-    result = investigate(make("direct", 1), language_model=Script(compare, flip_it, bad, done).llm())
+    data = prepare(table((5000, 10000), (5000, 10000)), SETUP)
+    result = run(data, ["income"], language_model=Script(compare, bad, done).llm())
+    assert result.finding.verdict is Verdict.NO_GAP
     assert result.explanation == done[1]["explanation"]
     assert result.explanation_source == "language model"
 

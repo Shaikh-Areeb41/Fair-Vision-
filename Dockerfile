@@ -8,6 +8,8 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --locked --no-dev --no-install-project
 COPY fairvision fairvision
 RUN uv sync --locked --no-dev --no-editable
+RUN mkdir /data && chown nobody /data
+ENV FAIRVISION_DATA_DIR=/data
 USER nobody
 EXPOSE 8000
 CMD ["/app/.venv/bin/uvicorn", "fairvision.server.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

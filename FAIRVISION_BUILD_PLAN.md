@@ -285,6 +285,13 @@ There are two addresses: `/` and `/check/:id`. Keep the layout, wording and beha
 
 **Labels must match the data.** The word "loan" comes from the loan pack. For hiring data the generic pack says "decision".
 
+**Built in phase 3, where it differs from the table above**
+
+- Cost chart: a list with a bar for the gap and a bar for the cost, not a scatter. Labels cannot overlap and each model is a button.
+- Applicant view: the two answers and the recorded values. Nothing about what moved the score, because no explanation method exists yet.
+- A user's own model is reached only through a scoring address on the same computer. No ONNX or Python-function loader yet.
+- Not yet measured: the Lighthouse and phone budgets. Not yet done: a native speaker's review of the Urdu, and a run with a real language model.
+
 ## 9. Counts and bars
 
 - Four counts: women and men, approved and declined. Counts always come from the engine.

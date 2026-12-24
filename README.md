@@ -2,7 +2,15 @@
 
 Does this decision model treat people the same?
 
-**This is a rebuild in progress. It cannot check your data yet.** The plan and its phases are in [FAIRVISION_BUILD_PLAN.md](FAIRVISION_BUILD_PLAN.md). The analysis engine is in `fairvision/engine/`, but neither the interface nor the command line uses it yet. The interface in `web/` runs on synthetic applicants with planted bias, so none of its numbers describe a real lender or model.
+**This is a rebuild in progress.** The plan and its phases are in [FAIRVISION_BUILD_PLAN.md](FAIRVISION_BUILD_PLAN.md).
+
+Upload a CSV of decisions, say which column is the decision and which splits people into groups, and FairVision tests it. The built-in sample is 600 synthetic applicants with planted bias, so its numbers describe no real lender.
+
+What it cannot do yet:
+
+- Test your own model, except through a scoring address on the same computer (`POST {"rows": [...]}` returning `{"answers": [1, 0, null]}`). There is no ONNX or Python-function loader.
+- The optional language model (`FAIRVISION_MODEL`) has not been tried against a real model. Without one, a fixed set of tests runs.
+- The Urdu has not been reviewed by a native speaker.
 
 The previous version is on the `main` branch.
 
@@ -23,6 +31,7 @@ FairVision has no login yet. It listens on this machine only. Do not expose it t
 ```sh
 uv sync --locked
 uv run pytest
+uv run fairvision serve   # keep running; checks are lost on restart without DATABASE_URL
 cd web
 npm ci
 npm run dev

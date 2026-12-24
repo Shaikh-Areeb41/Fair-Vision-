@@ -23,6 +23,12 @@ services:
       DATABASE_URL: postgresql://fairvision@db:5432/fairvision
       PGPASSWORD: ${POSTGRES_PASSWORD}
       FAIRVISION_ALLOWED_HOSTS: ${FAIRVISION_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # Optional language model, for example ollama:llama3. Empty means none is used.
+      FAIRVISION_MODEL: ${FAIRVISION_MODEL:-}
+    volumes:
+      - appdata:/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       db:
         condition: service_healthy
@@ -49,3 +55,4 @@ services:
 
 volumes:
   pgdata:
+  appdata:

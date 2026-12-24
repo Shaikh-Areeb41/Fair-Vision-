@@ -6,7 +6,7 @@ import json
 import os
 import threading
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -68,6 +68,7 @@ class Step:
     summary: str
     sent: dict
     added_by_fairvision: bool = False
+    facts: dict = field(default_factory=dict)  # for this machine only
 
 
 @dataclass
@@ -86,6 +87,19 @@ class Result:
 class MemoryRecorder:
     def __init__(self) -> None:
         self.runs: list[dict] = []
+        self.checks: dict[str, str] = {}  # newest last
+
+    def save(self, check_id: str, doc: dict) -> None:
+        self.checks[check_id] = json.dumps(doc)
+
+    def load(self, check_id: str) -> dict | None:
+        return json.loads(self.checks[check_id]) if check_id in self.checks else None
+
+    def all(self) -> list[tuple[str, dict]]:
+        return [(i, json.loads(d)) for i, d in reversed(list(self.checks.items()))]
+
+    def delete(self, check_id: str) -> None:
+        self.checks.pop(check_id, None)
 
     def start(self, info: dict) -> str:
         self.runs.append({"id": str(uuid.uuid4()), "info": info, "calls": []})
@@ -113,7 +127,8 @@ def outgoing_preview(data: Data, legitimate: list[str], other: list[str], with_m
 
 
 class _Investigation:
-    def __init__(self, box: Toolbox, recorder, run_id: str, stop: threading.Event) -> None:
+    def __init__(self, box: Toolbox, recorder, run_id: str, stop: threading.Event, on_step=None) -> None:
+        self.on_step = on_step
         self.box, self.recorder, self.run_id, self.stop = box, recorder, run_id, stop
         self.steps: list[Step] = []
         self.shown, self.sent = Allowed(), Allowed()  # to the user, and to the language model
@@ -135,7 +150,9 @@ class _Investigation:
         else:
             local = render(facts, self.shown, safe=False)
             sent = render(facts, self.sent, safe=True)
-            self.steps.append(Step(tool, hypothesis, reason, summary, sent, added))
+            self.steps.append(Step(tool, hypothesis, reason, summary, sent, added, local))
+            if self.on_step:
+                self.on_step(self.steps[-1])
         key = json.dumps([self.box.data.fingerprint, tool, args], sort_keys=True, ensure_ascii=False)
         self.recorder.call(self.run_id, {
             "tool": tool, "args": args, "input_hash": hashlib.sha256(key.encode("utf-8")).hexdigest(),
@@ -234,7 +251,8 @@ def _ask(work: _Investigation, llm: LanguageModel) -> str | None:
 
 def run(data: Data, legitimate: list[str], other: list[str] = (), model: Model | None = None,
         language_model: LanguageModel | None = None, consent: bool = False, recorder=None,
-        stop: threading.Event | None = None, margin: float = MARGIN, replace_with=None) -> Result:
+        stop: threading.Event | None = None, margin: float = MARGIN, replace_with=None,
+        on_step=None) -> Result:
     if language_model and language_model.hosted and not consent:
         raise ConsentRequired("Show outgoing_preview() to the user and pass consent=True if they agree.")
     recorder = recorder or MemoryRecorder()
@@ -244,7 +262,7 @@ def run(data: Data, legitimate: list[str], other: list[str] = (), model: Model |
         "data": data.fingerprint, "version": __version__, "language_model": language_model and language_model.name,
         "instructions": INSTRUCTIONS if language_model else None, "margin": margin,
         "legitimate": box.legitimate, "features": box.features})
-    work = _Investigation(box, recorder, run_id, stop)
+    work = _Investigation(box, recorder, run_id, stop, on_step)
 
     def stopped() -> Result:
         recorder.finish(run_id, "stopped", None, "")
@@ -280,6 +298,9 @@ def run(data: Data, legitimate: list[str], other: list[str] = (), model: Model |
         work.shown.add_count(flipped.changed, flipped.scored)
         if flipped.scored:
             work.shown.add_rate(flipped.share)
+    # Only numbers are checked in the model's prose, so it could contradict an unfair or unclear verdict.
+    if finding.verdict is not Verdict.NO_GAP:
+        explanation = None
     source = "language model" if explanation else "template"
     text = explanation or " ".join([finding.statement, *finding.reasons])
     recorder.finish(run_id, "finished", finding.verdict.value, text)

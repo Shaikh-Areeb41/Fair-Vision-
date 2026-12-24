@@ -1,0 +1,1511 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "FairVision",
+  "version": "2.0.0.dev0"
+ },
+ "paths": {
+  "/api/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object",
+         "title": "Response Health Api Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/files": {
+   "post": {
+    "summary": "Add File",
+    "operationId": "add_file_api_files_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_add_file_api_files_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FileOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/sample": {
+   "post": {
+    "summary": "Add Sample",
+    "operationId": "add_sample_api_sample_post",
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FileOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/files/{file_id}/preview": {
+   "get": {
+    "summary": "Preview",
+    "operationId": "preview_api_files__file_id__preview_get",
+    "parameters": [
+     {
+      "name": "file_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "File Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PreviewOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/checks": {
+   "get": {
+    "summary": "Recent",
+    "operationId": "recent_api_checks_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/Recent"
+         },
+         "type": "array",
+         "title": "Response Recent Api Checks Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Start",
+    "operationId": "start_api_checks_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CheckIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Created"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/checks/{check_id}": {
+   "get": {
+    "summary": "Get",
+    "operationId": "get_api_checks__check_id__get",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Check Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CheckOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete",
+    "operationId": "delete_api_checks__check_id__delete",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Check Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/checks/{check_id}/events": {
+   "get": {
+    "summary": "Events",
+    "operationId": "events_api_checks__check_id__events_get",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Check Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/checks/{check_id}/stop": {
+   "post": {
+    "summary": "Stop",
+    "operationId": "stop_api_checks__check_id__stop_post",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Check Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/checks/{check_id}/view": {
+   "get": {
+    "summary": "View",
+    "operationId": "view_api_checks__check_id__view_get",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Check Id"
+      }
+     },
+     {
+      "name": "name",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Name"
+      }
+     },
+     {
+      "name": "gender",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true,
+       "title": "Gender"
+      }
+     },
+     {
+      "name": "sim",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true,
+       "title": "Sim"
+      }
+     },
+     {
+      "name": "flip",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Flip"
+      }
+     },
+     {
+      "name": "loans",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 300,
+       "title": "Loans"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ViewOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/checks/{check_id}/people/{row}": {
+   "get": {
+    "summary": "Person",
+    "operationId": "person_api_checks__check_id__people__row__get",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Check Id"
+      }
+     },
+     {
+      "name": "row",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Row"
+      }
+     },
+     {
+      "name": "name",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Name"
+      }
+     },
+     {
+      "name": "gender",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true,
+       "title": "Gender"
+      }
+     },
+     {
+      "name": "sim",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": true,
+       "title": "Sim"
+      }
+     },
+     {
+      "name": "loans",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 300,
+       "title": "Loans"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PersonOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/checks/{check_id}/decision": {
+   "post": {
+    "summary": "Decide",
+    "operationId": "decide_api_checks__check_id__decision_post",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Check Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Decision"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/checks/{check_id}/record": {
+   "get": {
+    "summary": "Export",
+    "operationId": "export_api_checks__check_id__record_get",
+    "parameters": [
+     {
+      "name": "check_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Check Id"
+      }
+     },
+     {
+      "name": "format",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "html",
+       "title": "Format"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Band": {
+    "properties": {
+     "a": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "A"
+     },
+     "b": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "B"
+     }
+    },
+    "type": "object",
+    "required": [
+     "a",
+     "b"
+    ],
+    "title": "Band"
+   },
+   "Body_add_file_api_files_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "format": "binary",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_add_file_api_files_post"
+   },
+   "CandidateOut": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "features": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Features"
+     },
+     "agreement": {
+      "type": "number",
+      "title": "Agreement"
+     },
+     "gap": {
+      "type": "number",
+      "title": "Gap"
+     },
+     "low": {
+      "type": "number",
+      "title": "Low"
+     },
+     "high": {
+      "type": "number",
+      "title": "High"
+     },
+     "rows_scored": {
+      "type": "integer",
+      "title": "Rows Scored"
+     },
+     "unpaid_low": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unpaid Low"
+     },
+     "unpaid_high": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unpaid High"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "features",
+     "agreement",
+     "gap",
+     "low",
+     "high",
+     "rows_scored"
+    ],
+    "title": "CandidateOut"
+   },
+   "CheckIn": {
+    "properties": {
+     "file_id": {
+      "type": "string",
+      "title": "File Id"
+     },
+     "setup": {
+      "$ref": "#/components/schemas/SetupIn"
+     },
+     "model": {
+      "$ref": "#/components/schemas/ModelIn",
+      "default": {
+       "kind": "none"
+      }
+     },
+     "consent": {
+      "type": "boolean",
+      "title": "Consent",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "file_id",
+     "setup"
+    ],
+    "title": "CheckIn"
+   },
+   "CheckOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "running",
+       "finished",
+       "stopped",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "file_name": {
+      "type": "string",
+      "title": "File Name"
+     },
+     "sample": {
+      "type": "boolean",
+      "title": "Sample"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     },
+     "setup": {
+      "$ref": "#/components/schemas/SetupIn"
+     },
+     "labels": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Labels"
+     },
+     "has_model": {
+      "type": "boolean",
+      "title": "Has Model"
+     },
+     "mode": {
+      "type": "string",
+      "title": "Mode"
+     },
+     "verdict": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verdict"
+     },
+     "tests": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "object",
+      "title": "Tests",
+      "default": {}
+     },
+     "test_verdicts": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Test Verdicts",
+      "default": {}
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/Step"
+      },
+      "type": "array",
+      "title": "Steps",
+      "default": []
+     },
+     "explanation": {
+      "type": "string",
+      "title": "Explanation",
+      "default": ""
+     },
+     "explanation_source": {
+      "type": "string",
+      "title": "Explanation Source",
+      "default": "template"
+     },
+     "agent_unavailable": {
+      "type": "boolean",
+      "title": "Agent Unavailable",
+      "default": false
+     },
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/CandidateOut"
+      },
+      "type": "array",
+      "title": "Candidates",
+      "default": []
+     },
+     "repayment": {
+      "type": "boolean",
+      "title": "Repayment",
+      "default": false
+     },
+     "decision": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Decision"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "file_name",
+     "sample",
+     "rows",
+     "setup",
+     "labels",
+     "has_model",
+     "mode"
+    ],
+    "title": "CheckOut"
+   },
+   "Column": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "numeric": {
+      "type": "boolean",
+      "title": "Numeric"
+     },
+     "values": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Values"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "numeric",
+     "values"
+    ],
+    "title": "Column"
+   },
+   "Created": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "title": "Created"
+   },
+   "Decision": {
+    "properties": {
+     "view": {
+      "type": "string",
+      "title": "View"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "date": {
+      "type": "string",
+      "title": "Date",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "view",
+     "name",
+     "reason"
+    ],
+    "title": "Decision"
+   },
+   "DecisionIn": {
+    "properties": {
+     "view": {
+      "type": "string",
+      "title": "View"
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Name"
+     },
+     "reason": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "view",
+     "name",
+     "reason"
+    ],
+    "title": "DecisionIn"
+   },
+   "FileOut": {
+    "properties": {
+     "file_id": {
+      "type": "string",
+      "title": "File Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     },
+     "dropped_rows": {
+      "type": "integer",
+      "title": "Dropped Rows"
+     },
+     "sample": {
+      "type": "boolean",
+      "title": "Sample"
+     },
+     "columns": {
+      "items": {
+       "$ref": "#/components/schemas/Column"
+      },
+      "type": "array",
+      "title": "Columns"
+     },
+     "outcome_candidates": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Outcome Candidates"
+     },
+     "protected_candidates": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Protected Candidates"
+     },
+     "suggested": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SetupIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "file_id",
+     "name",
+     "rows",
+     "dropped_rows",
+     "sample",
+     "columns",
+     "outcome_candidates",
+     "protected_candidates",
+     "suggested"
+    ],
+    "title": "FileOut"
+   },
+   "GroupIn": {
+    "properties": {
+     "column": {
+      "type": "string",
+      "title": "Column"
+     },
+     "a": {
+      "type": "string",
+      "title": "A",
+      "default": ""
+     },
+     "b": {
+      "type": "string",
+      "title": "B",
+      "default": ""
+     },
+     "cutoff": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cutoff"
+     },
+     "merge": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Merge",
+      "default": {}
+     }
+    },
+    "type": "object",
+    "required": [
+     "column"
+    ],
+    "title": "GroupIn"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "ModelIn": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "none",
+       "sample",
+       "url"
+      ],
+      "title": "Kind",
+      "default": "none"
+     },
+     "url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Url"
+     }
+    },
+    "type": "object",
+    "title": "ModelIn"
+   },
+   "PersonOut": {
+    "properties": {
+     "row": {
+      "type": "integer",
+      "title": "Row"
+     },
+     "side": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Side"
+     },
+     "values": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Values"
+     },
+     "recorded": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recorded"
+     },
+     "answer": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Answer"
+     },
+     "flipped": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Flipped"
+     }
+    },
+    "type": "object",
+    "required": [
+     "row",
+     "side",
+     "values",
+     "recorded",
+     "answer",
+     "flipped"
+    ],
+    "title": "PersonOut"
+   },
+   "PreviewOut": {
+    "properties": {
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "hosted": {
+      "type": "boolean",
+      "title": "Hosted"
+     },
+     "preview": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preview"
+     }
+    },
+    "type": "object",
+    "required": [
+     "model",
+     "hosted",
+     "preview"
+    ],
+    "title": "PreviewOut"
+   },
+   "Recent": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "file_name": {
+      "type": "string",
+      "title": "File Name"
+     },
+     "created": {
+      "type": "string",
+      "title": "Created"
+     },
+     "verdict": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Verdict"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "file_name",
+     "created",
+     "verdict"
+    ],
+    "title": "Recent"
+   },
+   "SetupIn": {
+    "properties": {
+     "outcome": {
+      "type": "string",
+      "title": "Outcome"
+     },
+     "positive": {
+      "type": "string",
+      "title": "Positive"
+     },
+     "negative": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Negative"
+     },
+     "group": {
+      "$ref": "#/components/schemas/GroupIn"
+     },
+     "legitimate": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Legitimate",
+      "default": []
+     },
+     "other": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Other",
+      "default": []
+     },
+     "repaid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Repaid"
+     },
+     "repaid_yes": {
+      "type": "string",
+      "title": "Repaid Yes",
+      "default": "yes"
+     },
+     "margin": {
+      "type": "number",
+      "exclusiveMaximum": 1.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Margin",
+      "default": 0.05
+     }
+    },
+    "type": "object",
+    "required": [
+     "outcome",
+     "positive",
+     "group"
+    ],
+    "title": "SetupIn"
+   },
+   "Step": {
+    "properties": {
+     "tool": {
+      "type": "string",
+      "title": "Tool"
+     },
+     "hypothesis": {
+      "type": "string",
+      "title": "Hypothesis"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "facts": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Facts"
+     },
+     "added_by_fairvision": {
+      "type": "boolean",
+      "title": "Added By Fairvision"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tool",
+     "hypothesis",
+     "reason",
+     "facts",
+     "added_by_fairvision"
+    ],
+    "title": "Step"
+   },
+   "Strength": {
+    "properties": {
+     "column": {
+      "type": "string",
+      "title": "Column"
+     },
+     "bands": {
+      "items": {
+       "$ref": "#/components/schemas/Band"
+      },
+      "type": "array",
+      "title": "Bands"
+     }
+    },
+    "type": "object",
+    "required": [
+     "column",
+     "bands"
+    ],
+    "title": "Strength"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "ViewOut": {
+    "properties": {
+     "rows": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "Rows"
+     },
+     "side": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Side"
+     },
+     "ok": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Ok"
+     },
+     "changed": {
+      "items": {
+       "type": "boolean"
+      },
+      "type": "array",
+      "title": "Changed"
+     },
+     "held_out": {
+      "type": "boolean",
+      "title": "Held Out",
+      "default": false
+     },
+     "strength": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Strength"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "rows",
+     "side",
+     "ok",
+     "changed"
+    ],
+    "title": "ViewOut"
+   }
+  }
+ }
+}

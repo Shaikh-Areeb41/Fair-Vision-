@@ -13,10 +13,14 @@ CREATE TABLE IF NOT EXISTS runs (
 CREATE TABLE IF NOT EXISTS calls (
     run_id uuid NOT NULL REFERENCES runs(id) ON DELETE CASCADE, seq bigserial PRIMARY KEY,
     created timestamptz NOT NULL DEFAULT now(), record jsonb NOT NULL);
+CREATE TABLE IF NOT EXISTS checks (
+    id uuid PRIMARY KEY, created timestamptz NOT NULL DEFAULT now(), doc jsonb NOT NULL);
 """
 
 
 class PostgresRecorder:
+    """Also keeps the finished checks."""
+
     def __init__(self, url: str) -> None:
         self.url = url
         self._execute(TABLES)
@@ -44,3 +48,21 @@ class PostgresRecorder:
         calls = self._execute("SELECT record FROM calls WHERE run_id = %s ORDER BY seq", (run_id,))
         return {"info": info, "status": status, "verdict": verdict, "explanation": explanation,
                 "calls": [row[0] for row in calls]}
+
+    def save(self, check_id: str, doc: dict) -> None:
+        self._execute("INSERT INTO checks (id, doc) VALUES (%s, %s) ON CONFLICT (id) DO UPDATE SET doc = EXCLUDED.doc",
+                      (check_id, Jsonb(doc)))
+
+    def load(self, check_id: str) -> dict | None:
+        try:
+            uuid.UUID(check_id)
+        except ValueError:
+            return None
+        rows = self._execute("SELECT doc FROM checks WHERE id = %s", (check_id,))
+        return rows[0][0] if rows else None
+
+    def all(self) -> list[tuple[str, dict]]:
+        return [(str(i), d) for i, d in self._execute("SELECT id, doc FROM checks ORDER BY created DESC LIMIT 200")]
+
+    def delete(self, check_id: str) -> None:
+        self._execute("DELETE FROM checks WHERE id = %s", (check_id,))
