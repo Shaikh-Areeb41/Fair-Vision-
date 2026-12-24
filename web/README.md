@@ -5,4 +5,4 @@ React workspace for FairVision. It runs on 600 synthetic applicants with planted
     npm install
     npm run dev
 
-`npm run build` type-checks and writes one self-contained file, `dist/index.html`.
+`npm test` checks the group counts. `npm run build` type-checks and writes one self-contained file, `dist/index.html`.

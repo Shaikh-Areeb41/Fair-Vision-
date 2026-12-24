@@ -1,12 +1,11 @@
-import { Component, StrictMode, Suspense, type ReactNode, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { StrictMode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue, useTransform } from 'motion/react'
 import { ArrowRight, Check, Command, Languages, Moon, Pause, Play, RotateCcw, Sun, X } from 'lucide-react'
 import { G, K, PRESETS, meritGap, noSim, people, repaid, run, rupees, score, type Preset, type Result, type Rule } from './sim'
 import { StrengthChart, TradeChart } from './Charts'
+import Counts from './Counts'
 import './app.css'
-class Safe extends Component<{ alt: ReactNode; children: ReactNode }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true } } render() { return this.state.bad ? this.props.alt : this.props.children } }
-const Stage = lazy(() => import('./Stage'))
 const pc = (x: number) => Math.round(x * 100) + '%', ur = (n: number) => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[+d])
 const R0 = { today: run({ ...PRESETS.today, n: 300 }), flip: run({ ...PRESETS.flip, n: 300 }), hide: run({ ...PRESETS.hide, n: 300 }), fair: run({ ...PRESETS.fair, n: 300 }) }
 
@@ -37,20 +36,19 @@ function Person({ id, rule, res, close }: { id: number; rule: Rule; res: Result;
   const p = people[id], a = score(p, rule), b = score(p, rule, !p.w), rows: [string, number][] = [['Income', .6 * p.inc], ['Repayment history', .8 * p.hist], ...(rule.gender ? [['Gender', p.w ? -G : 0] as [string, number]] : []), ...(rule.sim ? [['SIM ownership', p.sim ? 0 : -K] as [string, number]] : [])]
   const M = Math.max(1, ...rows.map(r => Math.abs(r[1]))), A = a > res.cut, B = b > res.cut
   return <motion.section className="person" key={id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }}>
-    <header><i className={p.w ? 'coin w' : 'coin'} /><div><h3>Applicant {id + 1}</h3><p>{p.w ? 'Woman' : 'Man'}, {rupees(p)} a month, repaid {repaid(p)} of 10 loans</p></div><button className="ico" onClick={close} aria-label="Close applicant"><X size={18} /></button></header>
+    <header><div><h3>Applicant {id + 1}</h3><p>{p.w ? 'Woman' : 'Man'}, {rupees(p)} a month, repaid {repaid(p)} of 10 loans</p></div><button className="ico" onClick={close} aria-label="Close applicant"><X size={18} /></button></header>
     <div className="twin"><div><small>As recorded</small><b>{A ? 'Approved' : 'Declined'}</b></div><ArrowRight size={18} /><div className={A !== B ? 'hit' : ''}><small>If recorded as {p.w ? 'male' : 'female'}</small><b>{B ? 'Approved' : 'Declined'}</b></div></div>
     <h4>What moved the score</h4>{rows.map(([k, v]) => <div className="imp" key={k}><span>{k}</span><div><motion.i className={k === 'Gender' || k === 'SIM ownership' ? 'bad' : ''} initial={false} animate={{ left: v < 0 ? 50 - 50 * -v / M + '%' : '50%', width: 50 * Math.abs(v) / M + '%' }} /></div><b>{v > 0 ? '+' : v < 0 ? '−' : ''}{Math.abs(v).toFixed(2)}</b></div>)}
   </motion.section>
 }
 function App() {
   const [on, setOn] = useState(location.hash === '#check'), [rule, setRule] = useState<Rule>({ ...PRESETS.today, n: 300 }), [step, setStep] = useState(-1), [play, setPlay] = useState(false), [pick, setPick] = useState<number | null>(null)
-  const [dark, setDark] = useState(() => (document.documentElement.dataset.theme ?? 'dark') !== 'light'), [urdu, setUrdu] = useState(false), [cmd, setCmd] = useState(false), [sign, setSign] = useState(false), [narrow, setNarrow] = useState(innerWidth < 700)
+  const [dark, setDark] = useState(() => (document.documentElement.dataset.theme ?? 'dark') !== 'light'), [urdu, setUrdu] = useState(false), [cmd, setCmd] = useState(false), [sign, setSign] = useState(false)
   const res = useMemo(() => run(rule), [rule]), [h, sub, u] = finding(rule, res)
   const active = (Object.keys(PRESETS) as Preset[]).find(k => PRESETS[k].gender === rule.gender && PRESETS[k].sim === rule.sim && PRESETS[k].flip === rule.flip) ?? null
   const load = useCallback((p: Preset) => { setPlay(false); setRule(r => ({ ...r, ...PRESETS[p] })) }, []), edit = (x: Partial<Rule>) => { setPlay(false); setRule(r => ({ ...r, ...x })) }
   const go = useCallback((i: number) => { setStep(s => Math.max(s, i)); setRule({ ...PRESETS[STEPS[i].p], n: 300 }) }, [])
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light' }, [dark])
-  useEffect(() => { const f = () => setNarrow(innerWidth < 700); addEventListener('resize', f); return () => removeEventListener('resize', f) }, [])
   useEffect(() => { const f = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setCmd(c => !c) } if (e.key === 'Escape') { setCmd(false); setSign(false); setPick(null) } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f) }, [])
   useEffect(() => { if (!play) return; if (step >= STEPS.length - 1) { setPlay(false); return } const t = setTimeout(() => go(step + 1), step < 0 ? 500 : 3000); return () => clearTimeout(t) }, [play, step])
   const begin = () => { setOn(true); history.replaceState(null, '', '#check'); scrollTo(0, 0) }, reset = () => { setOn(false); setStep(-1); setPlay(false); setPick(null); setRule({ ...PRESETS.today, n: 300 }); history.replaceState(null, '', '#') }
@@ -59,10 +57,10 @@ function App() {
   return <MotionConfig reducedMotion="user" transition={{ type: 'spring', stiffness: 320, damping: 34 }}><div className={on ? 'app' : 'app land'}>
     <nav className="top"><button className="logo" onClick={reset}><i />FairVision</button>{on && <span className="file">Sample loans, 600 applicants</span>}<span className="sp" />
       {on && <button className="find" onClick={() => setCmd(true)}><Command size={16} />Actions<kbd>Ctrl K</kbd></button>}<button className="ico" onClick={() => setDark(!dark)} aria-label={dark ? 'Use light theme' : 'Use dark theme'}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button>{on && <button className="pri" onClick={() => setSign(true)}>Record decision</button>}</nav>
-    <div className="stage"><Safe alt={on ? <div className="flat"><p>3D is not available here. The numbers are the same.</p>{[[res.women, "Women approved"], [res.men, "Men approved"], [300 - res.women, "Women declined"], [300 - res.men, "Men declined"]].map(([n, t]) => <span className="tag" key={t}><b>{n}</b>{t}</span>)}</div> : null}><Suspense fallback={null}><Stage result={res} pick={pick} onPick={setPick} landing={!on} narrow={narrow} /></Suspense></Safe>
-      <AnimatePresence>{!on && <motion.div className="hero" key="hero" exit={{ opacity: 0, x: -40 }}><h1>Does your model treat people the same?</h1><p>Every token is a loan applicant. Let the agent change one thing about each of them and watch who switches sides.</p><button className="pri big" onClick={begin}>Investigate 600 sample loans<ArrowRight size={20} /></button><small>Open source. Synthetic data with planted bias.</small></motion.div>}</AnimatePresence>
+    <div className="stage">
+      <AnimatePresence>{!on && <motion.div className="hero" key="hero" exit={{ opacity: 0, x: -40 }}><h1>Does your model treat people the same?</h1><p>Let the agent change one thing about each loan applicant and see whose answer changes.</p><button className="pri big" onClick={begin}>Investigate 600 sample loans<ArrowRight size={20} /></button><small>Open source. Synthetic data with planted bias.</small></motion.div>}</AnimatePresence>
       {on && <div className="seg" role="radiogroup" aria-label="Model view">{([['today', 'As decided'], ['flip', 'Flip gender'], ['hide', 'Hide gender'], ['fair', 'Fairer model']] as [Preset, string][]).map(([k, t]) => <button key={k} role="radio" aria-checked={active === k} onClick={() => load(k)}>{active === k && <motion.i layoutId="seg" />}<span>{t}</span></button>)}</div>}
-      {on && pick === null && <p className="tip">Select any token to see that applicant</p>}</div>
+      {on && <Counts result={res} pick={pick} onPick={setPick} />}</div>
     {on && <><aside className="agent"><header><h2>Investigation</h2>{step >= 0 && <button className="ico" aria-label={play ? 'Pause' : done ? 'Replay' : 'Continue'} onClick={() => { if (done) { setStep(-1); setPlay(true) } else setPlay(!play) }}>{play ? <Pause size={18} /> : done ? <RotateCcw size={18} /> : <Play size={18} />}</button>}</header>
       {step < 0 && !play ? <motion.div className="ask" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><p>Before I start, is this right?</p><p className="q"><b>Approved</b> means the person got the loan, and I should compare <b>women</b> with <b>men</b>.</p><button className="pri" onClick={() => setPlay(true)}>Yes, investigate</button></motion.div>
         : <ol>{STEPS.map((s, i) => { const now = play && i === step, seen = i <= step; return <li key={s.t} className={(seen ? 'seen' : '') + (now ? ' now' : '') + (s.hit ? ' hit' : '')}><button disabled={!seen} onClick={() => { setPlay(false); go(i) }}><i>{seen && (s.hit ? <span /> : <Check size={13} strokeWidth={3.5} />)}</i><div><b>{s.t}</b><AnimatePresence initial={false}>{seen && <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} className="more">{i === step && <em>{s.why}</em>}<p>{s.out}</p></motion.div>}</AnimatePresence></div></button></li> })}</ol>}

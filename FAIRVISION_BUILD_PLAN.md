@@ -8,6 +8,7 @@ Where the text below disagrees with this section, this section wins.
 
 - The backend and frontend run in Docker containers (`compose.yaml`), on a server Areeb hosts. That server stores the data.
 - PostgreSQL replaces SQLite, including the records described in section 6.
+- No 3D. The interface uses counts and bars only.
 - "Local-first" now means self-hosted: data stays on the server the user runs.
 
 **Proposed, not yet agreed:** add a login before real records go on a hosted server. Section 1 leaves accounts out and section 10 refuses a public address. Until this is decided, the containers listen on `127.0.0.1` only.
@@ -37,7 +38,7 @@ A user gives it past decisions and, if they can, the model. FairVision changes o
 
 1. Load a file, or try the sample.
 2. Answer the agent's one question.
-3. Work in a single screen where the agent, the 3D stage, the model controls and the evidence stay in sync.
+3. Work in a single screen where the agent, the group counts, the model controls and the evidence stay in sync.
 
 **Not in version 1:** accounts, admin panel, teams, email, hosting, a score out of 100, compliance claims, chat, scheduled monitoring.
 
@@ -75,14 +76,11 @@ Install these inside the project so contributors get the same ones. Each was ope
 npx skills add anthropics/skills --skill frontend-design --skill webapp-testing -a claude-code
 npx skills add vercel-labs/agent-skills --skill web-design-guidelines --skill vercel-react-best-practices -a claude-code
 npx skills add emilkowalski/skills --skill emil-design-eng --skill review-animations --skill animation-performance --skill break-ui -a claude-code
-npx skills add cloudai-x/threejs-skills --skill threejs-react-three-fiber --skill threejs-performance -a claude-code
 ```
 
 | Skill | Use it for | When |
 | --- | --- | --- |
 | frontend-design | Holding the visual direction | Before any interface code |
-| threejs-react-three-fiber | Current React Three Fiber code | Phase 4 |
-| threejs-performance | Instancing, fill rate, shadows | Phase 4 |
 | emil-design-eng | Small interaction details | Phases 3 and 4 |
 | review-animations, animation-performance | Rejecting weak or slow motion. Invoke `review-animations` by name | End of phase 4 |
 | break-ui | Long names, Urdu text, empty data | End of phase 3 |
@@ -105,10 +103,8 @@ Check for current stable versions before installing, then pin them.
 | Storage | PostgreSQL, in a container | 18.7 |
 | Agent | Pydantic AI with typed tools. Any provider, or a local model through Ollama | 2.84 |
 | Interface | React, TypeScript, Vite, Motion, Lucide icons, CSS custom properties. Already set up in `web/` | React 19.3, Vite 8.4 |
-| 3D | three, @react-three/fiber, only the drei helpers used | 0.188, 9.8, 10.7 |
 | Tests | pytest, Hypothesis, Vitest, Playwright, axe | |
 
-The skills and `web/` both use three r186. Keep it pinned unless there is a reason to move.
 
 ```text
 fairvision/
@@ -119,7 +115,7 @@ fairvision/
   packs/         pakistan.toml  generic.toml
   server/        app.py  store.py
   cli.py
-web/src/         main.tsx  Stage.tsx  Charts.tsx  sim.ts  app.css   (split into files as it grows)
+web/src/         main.tsx  Counts.tsx  groups.ts  Charts.tsx  sim.ts  app.css   (split into files as it grows)
 benchmarks/      planted-bias generator and scorer
 tests/
 ```
@@ -209,9 +205,7 @@ The engine works without a language model by running a fixed set of tests. The a
 
 ### The idea
 
-Many Pakistani bank customers will know the metal token handed over at the counter while they wait. **Every applicant is a token.** The 3D scene is the data, not decoration: one token, one person. Change a person's gender and their token flips over and lands on the other side.
-
-That moment is the one bold thing. Everything around it stays quiet.
+Show the counts plainly: who was approved, who was declined, for each group, and how many answers changed. No 3D and no decoration.
 
 ### Colour
 
@@ -256,22 +250,22 @@ Familjen Grotesk for everything, Noto Nastaliq Urdu for Urdu. Self-host both, wi
 - Fade-and-rise animation as sections scroll in.
 - Icons beside every heading, emoji, sparkles or a robot.
 - The words privileged, unprivileged, disparate impact or parity in the main interface. Put formal terms in the exported record.
-- Any 3D object that does not represent data.
+- 3D graphics or tokens.
 
 ## 8. Screens
 
 There are two addresses: `/` and `/check/:id`. Keep the layout, wording and behaviour of `web/`.
 
-**Landing.** One question, one main button, the pile of tokens. Add "Choose a CSV" beside the button once the engine can read one. Dropping a file anywhere works. Recent checks appear as a plain list only when some exist.
+**Landing.** One question and one main button. Add "Choose a CSV" beside the button once the engine can read one. Dropping a file anywhere works. Recent checks appear as a plain list only when some exist.
 
 **Workspace.** One screen on a desktop, one scroll on a phone.
 
 | Area | Job | Behaviour to keep |
 | --- | --- | --- |
 | Investigation | The agent's question, then each test with its reason and result | Each step drives the stage. Pause, continue, replay, or select an old step to return to it |
-| Stage | One token per applicant | Four views. Select a token to inspect that person |
+| Counts | Four counts with bars, then the applicants in the selected group | Four views. Select an applicant to inspect that person |
 | Finding | One sentence, both rates, answers changed, Urdu | Updates with every change. Becomes the applicant view when a token is selected |
-| Applicant | Same person, two answers, and what moved the score | Opens from any token |
+| Applicant | Same person, two answers, and what moved the score | Opens from the applicant list |
 | Change the model | Switches and the number of loans | Recalculates everything at once |
 | Same strength, same answer? | Approval by repayment strength, with 95% ranges | Hover for values |
 | What does fairness cost? | Gap against unpaid loans | Select a point to load that model |
@@ -291,23 +285,15 @@ There are two addresses: `/` and `/check/:id`. Keep the layout, wording and beha
 
 **Labels must match the data.** The word "loan" comes from the loan pack. For hiring data the generic pack says "decision".
 
-## 9. Three.js
+## 9. Counts and bars
 
-- One `InstancedMesh` for all tokens, with one shared geometry and material.
-- Show at most 600 tokens. Above that, one token stands for several people. Use the same scale for both groups and print it: "1 token = 20 people".
-- Rounding must never contradict the printed counts. Counts always come from the engine.
-- Render on demand (`frameloop="demand"`). Nothing moves while the user reads.
-- `web/` already includes instancing, picking, a reflective floor and a fallback. Turn the reflection off on phones, as now.
-- Load 3D after the first text is visible. The page must be usable before it arrives and if it never does.
-- Tokens that changed turn pink, rotate once and move in an arc for about 0.95 seconds. Tokens that did not change barely move.
-- If the user switches view during a move, continue from the current position.
-- With reduced motion, jump straight to the final position.
-- Cap pixel ratio at 2. Dispose geometry, materials and environment maps.
-- Handle a lost WebGL context by showing the four counts as plain bars.
-- The canvas is hidden from screen readers. The four counts and the finding are real text, announced when the view changes.
-- On narrow screens, use two rows as in `web/`. Labels must never overlap tokens.
+- Four counts: women and men, approved and declined. Counts always come from the engine.
+- Each bar shows its changed share in pink, with the number in words.
+- The applicant list shows the selected group, changed answers first. Above 600 people, page or filter it.
+- The counts are real text, announced when the view changes.
+- With reduced motion, bars jump to their final length.
 
-**Budgets:** first text under 1.5 seconds on a mid-range Android phone over 4G in Lighthouse; interface JavaScript under 150 KB compressed before 3D loads (the starter bundles everything in one file of about 420 KB, so split it); no dropped-frame stretch over 50 ms during a flip on that phone. Record real measurements, including failures.
+**Budgets:** first text under 1.5 seconds on a mid-range Android phone over 4G in Lighthouse; interface JavaScript under 150 KB compressed. Record real measurements, including failures.
 
 ## 10. API
 
@@ -361,7 +347,7 @@ Add these before the first public release:
 | 1. Truth | 26-30 Dec | Engine, planted-bias generator, eight fault tests | All pass. Engine imports no web or AI code |
 | 2. Agent | 31 Dec - 3 Jan | Tools, loop, number checker, no-AI mode | Finds planted bias, clears clean data, survives hostile column names |
 | 3. Interface | 4-7 Jan | Connect `web/` to the engine. Build every state in section 8 | Works by keyboard, at 360px, in both themes and in Urdu |
-| 4. Polish | 8-9 Jan | 3D speed, motion, code splitting | Meets section 9 on a real phone |
+| 4. Polish | 8-9 Jan | Motion, speed | Meets section 9 on a real phone |
 | 5. Proof | 10-11 Jan | Blind benchmark, fresh-user test, docs | Results published whatever they are |
 | 6. Demo | 12-13 Jan | Rehearsal, offline copy, recording | Runs from a clean machine with no internet |
 
