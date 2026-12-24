@@ -12,7 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fairvision import __version__
 from fairvision.agent.runner import MemoryRecorder
 from fairvision.server import schemas
-from fairvision.server.checks import Checks, Problem
+from fairvision.server.checks import HOSTED_LIMIT, Checks, Problem
 from fairvision.server.record import as_html, record
 
 MAX_UPLOAD = 200 * 1024 * 1024
@@ -23,6 +23,7 @@ def create_app(database_url: str | None = None, allowed_hosts: list[str] | None 
     database_url = database_url or os.environ.get("DATABASE_URL")
     hosts = allowed_hosts or os.environ.get("FAIRVISION_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
     folder = Path(data_dir or os.environ.get("FAIRVISION_DATA_DIR") or Path.home() / ".fairvision")
+    hosted_limit = int(os.environ.get("FAIRVISION_DAILY_AI_CHECKS") or HOSTED_LIMIT)
     state: dict = {}
 
     def checks() -> Checks:
@@ -34,7 +35,8 @@ def create_app(database_url: str | None = None, allowed_hosts: list[str] | None 
                 store = PostgresRecorder(database_url)
             else:
                 store = MemoryRecorder()
-            state["checks"] = Checks(folder, store, os.environ.get("FAIRVISION_MODEL") or None)
+            state["checks"] = Checks(folder, store, os.environ.get("FAIRVISION_MODEL") or None,
+                                     hosted_limit)
         return state["checks"]
 
     app = FastAPI(title="FairVision", version=__version__)

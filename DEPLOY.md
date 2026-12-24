@@ -92,6 +92,24 @@ The domain's DNS must be managed by Cloudflare.
 3. In `.env`, add the hostname to `FAIRVISION_ALLOWED_HOSTS` (for example `localhost,127.0.0.1,fairvision.example.com`), and set `COMPOSE_PROFILES=tunnel` and `TUNNEL_TOKEN`.
 4. Run `docker compose up -d --wait`.
 
+## 5. Turn on the language model (optional)
+
+Without this, every check runs a fixed set of tests. With it, a Gemini model chooses the tests. The verdict comes from FairVision either way.
+
+1. Create a key in [Google AI Studio](https://aistudio.google.com/apikey), and look up your project's daily limit on its [rate limit page](https://aistudio.google.com/rate-limit). Never commit the key or paste it into a chat.
+2. In `.env`, set:
+
+   ```sh
+   FAIRVISION_MODEL=google:gemini-3.5-flash-lite
+   GOOGLE_API_KEY=your-key
+   FAIRVISION_DAILY_AI_CHECKS=25
+   ```
+
+3. Run `docker compose up -d --wait`.
+4. In the app, open the sample, tick the box that allows sending to `google:gemini-3.5-flash-lite`, and run the check. If it says the language model was unavailable, `docker compose logs backend` says why.
+
+One check makes up to 16 requests, not counting retries, so 25 checks stay within 400 a day. If your limit is lower, divide it by 16 and use that. The count is shared by every visitor and restarts at midnight Pacific time, when Google's does. Once it is reached, checks run the fixed tests. On a free key, Google may use what is sent to improve its products, so use sample data only.
+
 ## Looking after it
 
 | Task | Command |
